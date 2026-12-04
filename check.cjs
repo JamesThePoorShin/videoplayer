@@ -6,10 +6,10 @@ context.window=context;vm.createContext(context);vm.runInContext(fs.readFileSync
 vm.runInContext(`let loaded=[],state=1,time=383;player={loadVideoById:o=>{loaded.push(o);state=1},getPlayerState:()=>state,getCurrentTime:()=>time,pauseVideo:()=>state=2,playVideo:()=>state=1};ready=true;`,context);
 const run=s=>vm.runInContext(s,context);
 assert.equal(run('clips.reduce((n,c)=>n+c[1]-c[0],0)'),167);assert.equal(buttons.length,9);
-run('select(0)');assert.equal(run('loaded.at(-1).startSeconds'),383);
+run('select(0)');assert.equal(run('loaded.at(-1).startSeconds'),383);assert.equal(run('loaded.at(-1).endSeconds'),undefined);
 function key(code){listeners.keydown({code,preventDefault(){}})}
 key('Enter');assert.equal(run('index'),1);key('ArrowLeft');assert.equal(run('index'),0);key('ArrowUp');assert.equal(run('index'),0);key('Space');assert.equal(run('state'),2);key('Space');assert.equal(run('state'),1);
-run('time=384');timer();run('time=392');timer();assert.equal(run('index'),0);assert.equal(run('finished'),true);assert.equal(run('state'),2);key('Enter');assert.equal(run('index'),1);assert.equal(run('finished'),false);
+run('time=384');timer();run('time=391.95');timer();assert.equal(run('index'),0);assert.equal(run('finished'),true);assert.equal(run('state'),2);key('Enter');assert.equal(run('index'),1);assert.equal(run('finished'),false);
 run('select(8);time=1476');timer();run('time=1488');timer();assert.equal(run('finished'),true);assert.equal(run('state'),2);key('Space');assert.equal(run('index'),8);
 console.log('PASS: 9 ranges / 167 seconds, keyboard navigation, pause, stop at each clip, explicit next, final stop and replay.');
 
