@@ -1,11 +1,12 @@
 'use strict';
-const clips=[[383,392],[392,400],[418,441],[441,447],[452,480],[1134,1173],[1396,1417],[1417,1437],[1475,1488]];
+const originalVideo='905JrE8zCBI';
+const clips=[[383,392,originalVideo],[392,400,originalVideo],[418,441,originalVideo],[441,447,originalVideo],[452,480,originalVideo],[21,36,'RZdgPdhqb1k'],[36,75,'RZdgPdhqb1k'],[1396,1417,originalVideo],[1417,1437,originalVideo],[1475,1488,originalVideo]];
 const $=id=>document.getElementById(id),fmt=t=>`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;
 let player,index=0,ready=false,finished=false,armed=false,idleTimer;
-function render(){ $('current').textContent=`${String(index+1).padStart(2,'0')} / 09`;$('range').textContent=clips[index].map(fmt).join(' – ');document.querySelectorAll('#clips button').forEach((b,i)=>{b.classList.toggle('active',i===index);b.setAttribute('aria-current',String(i===index));}); }
-clips.forEach((c,i)=>{const b=document.createElement('button');b.innerHTML=`<b>CLIP ${String(i+1).padStart(2,'0')}</b>${c.map(fmt).join(' – ')}`;b.onclick=()=>select(i);$('clips').append(b)});render();
+function render(){ $('source').href='https://www.youtube.com/watch?v='+clips[index][2]; $('current').textContent=`${String(index+1).padStart(2,'0')} / ${String(clips.length).padStart(2,'0')}`;$('range').textContent=clips[index].slice(0,2).map(fmt).join(' – ');document.querySelectorAll('#clips button').forEach((b,i)=>{b.classList.toggle('active',i===index);b.setAttribute('aria-current',String(i===index));}); }
+clips.forEach((c,i)=>{const b=document.createElement('button');b.innerHTML=`<b>CLIP ${String(i+1).padStart(2,'0')}</b>${c.slice(0,2).map(fmt).join(' – ')}`;b.onclick=()=>select(i);$('clips').append(b)});render();
 function focusApp(){$('app').focus({preventScroll:true})}
-function select(i){if(!ready)return;index=Math.max(0,Math.min(clips.length-1,i));finished=false;armed=false;render();$('status').textContent='구간 불러오는 중…';$('progress').style.width='0%';player.loadVideoById({videoId:'905JrE8zCBI',startSeconds:clips[index][0]});focusApp();wake()}
+function select(i){if(!ready)return;index=Math.max(0,Math.min(clips.length-1,i));finished=false;armed=false;render();$('status').textContent='구간 불러오는 중…';$('progress').style.width='0%';player.loadVideoById({videoId:clips[index][2],startSeconds:clips[index][0]});focusApp();wake()}
 function endClip(){if(!armed||finished)return;armed=false;finished=true;player.pauseVideo();$('status').textContent=index<clips.length-1?'구간 종료 · Enter 또는 →로 다음 구간 재생':'마지막 구간 종료';$('play').textContent='현재 구간 다시 재생';$('progress').style.width='100%';wake()}
 function toggle(){if(!ready)return;if(finished){select(index);return}if(player.getPlayerState()===1)player.pauseVideo();else player.playVideo();focusApp();wake()}
 function captionsOff(){if(!player)return;try{player.setOption('captions','track',{});if(typeof player.unloadModule==='function')player.unloadModule('captions')}catch{}}
